@@ -26,7 +26,7 @@ python run.py --debug
 ## Deploy til server
 ```bash
 rsync -avz --delete \
-    --exclude='photos/' --exclude='instance/' --exclude='venv/' \
+    --exclude='.git/' --exclude='photos/' --exclude='instance/' --exclude='venv/' \
     ./ root@spillserver:/srv/utdrikningslag/
 ```
 
@@ -70,7 +70,7 @@ sudo systemctl start cloudflared-tunnel-utdrikningslag
 ## Oppdatere appen etter endringer
 ```bash
 rsync -avz --delete \
-    --exclude='photos/' --exclude='instance/' --exclude='venv/' \
+    --exclude='.git/' --exclude='photos/' --exclude='instance/' --exclude='venv/' \
     ./ root@spillserver:/srv/utdrikningslag/
 ssh even@spillserver "sudo systemctl restart utdrikningslag"
 ```
