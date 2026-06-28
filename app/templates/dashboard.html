@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Forsiden{% endblock %}
+{% block content %}
+
+<div class="hero-section text-center">
+    <h1 class="display-5 fw-bold mb-2">Velkommen, {{ current_user.username }}! 🎉</h1>
+    <p class="lead mb-4">Del dine beste minner fra utdrikningslaget</p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+        <a href="{{ url_for('main.gallery') }}" class="btn btn-outline-light btn-lg px-4">
+            Se galleri
+        </a>
+        <a href="{{ url_for('main.upload') }}" class="btn btn-outline-warning btn-lg px-4">
+            Last opp bilder
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center mb-5">
+    <div class="col-12 text-center mb-3">
+        <h3 class="text-muted">⏳ Nedtelling til utdrikningslaget til Ole Christian</h3>
+        <p class="text-muted small">Lørdag 6. juni kl. 10:45</p>
+    </div>
+    <div class="col-auto">
+        <div class="d-flex gap-3 justify-content-center">
+            <div class="countdown-box">
+                <div class="countdown-number" id="countdown-days">00</div>
+                <div class="countdown-label">Dager</div>
+            </div>
+            <div class="countdown-box">
+                <div class="countdown-number" id="countdown-hours">00</div>
+                <div class="countdown-label">Timer</div>
+            </div>
+            <div class="countdown-box">
+                <div class="countdown-number" id="countdown-minutes">00</div>
+                <div class="countdown-label">Minutter</div>
+            </div>
+            <div class="countdown-box">
+                <div class="countdown-number" id="countdown-seconds">00</div>
+                <div class="countdown-label">Sekunder</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if images %}
+<h4 class="mb-3">🖼 Siste bilder</h4>
+<div id="heroCarousel" class="carousel slide mb-4" data-bs-ride="carousel" data-bs-interval="4000">
+    <div class="carousel-indicators">
+        {% for image in images %}
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="{{ loop.index0 }}"
+                {% if loop.first %}class="active"{% endif %}></button>
+        {% endfor %}
+    </div>
+    <div class="carousel-inner rounded shadow">
+        {% for image in images %}
+        <div class="carousel-item {% if loop.first %}active{% endif %}">
+            <div class="carousel-img-wrapper">
+                <img src="{{ url_for('main.raw_image', image_id=image.id) }}"
+                     class="d-block w-100" alt="{{ image.original_filename }}">
+            </div>
+            <div class="carousel-caption d-none d-md-block">
+                <p class="mb-0">{{ image.original_filename }} — av {{ image.user.username }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+        <span class="visually-hidden">Forrige</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+        <span class="visually-hidden">Neste</span>
+    </button>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function updateCountdown() {
+    const target = new Date('2026-06-06T10:45:00').getTime();
+    const now = new Date().getTime();
+    const diff = target - now;
+
+    if (diff <= 0) {
+        document.getElementById('countdown-days').textContent = '🎉';
+        document.getElementById('countdown-hours').textContent = '';
+        document.getElementById('countdown-minutes').textContent = '';
+        document.getElementById('countdown-seconds').textContent = '';
+        document.querySelector('.countdown-label').textContent = 'I DAG!';
+        return;
+    }
+
+    document.getElementById('countdown-days').textContent = Math.floor(diff / (1000 * 60 * 60 * 24));
+    document.getElementById('countdown-hours').textContent = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    document.getElementById('countdown-minutes').textContent = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    document.getElementById('countdown-seconds').textContent = Math.floor((diff % (1000 * 60)) / 1000);
+}
+
+updateCountdown();
+setInterval(updateCountdown, 1000);
+</script>
+{% endblock %}

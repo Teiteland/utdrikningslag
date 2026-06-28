@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Adminpanel{% endblock %}
+{% block content %}
+<h2 class="mb-4">Adminpanel</h2>
+
+<h4 class="mb-3">Ventende brukere</h4>
+{% if pending_users %}
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Brukernavn</th>
+                <th>Registrert</th>
+                <th>Handling</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in pending_users %}
+            <tr>
+                <td>{{ user.username }}</td>
+                <td>{{ user.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                <td>
+                    <a href="{{ url_for('admin.approve_user', user_id=user.id) }}"
+                       class="btn btn-sm btn-success me-2">Godkjenn</a>
+                    <a href="{{ url_for('admin.reject_user', user_id=user.id) }}"
+                       class="btn btn-sm btn-danger">Avvis</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-muted">Ingen ventende brukere.</p>
+{% endif %}
+
+<h4 class="mb-3 mt-5">Godkjente brukere</h4>
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Brukernavn</th>
+                <th>Antall bilder</th>
+                <th>Registrert</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in approved_users %}
+            <tr>
+                <td>{{ user.username }}</td>
+                <td>{{ user.images.count() }}</td>
+                <td>{{ user.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3" class="text-muted">Ingen godkjente brukere.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

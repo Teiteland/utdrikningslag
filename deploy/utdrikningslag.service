@@ -1,0 +1,14 @@
+[Unit]
+Description=Utdrikningslag Flask App
+After=network.target
+
+[Service]
+User=even
+WorkingDirectory=/srv/utdrikningslag
+Environment="PATH=/srv/utdrikningslag/venv/bin"
+Environment="ADMIN_PASSWORD=sett-ditt-passord"
+ExecStart=/srv/utdrikningslag/venv/bin/gunicorn --workers 3 --bind 127.0.0.1:8000 wsgi:app
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}{% if profile_user %}{{ profile_user.username }}s bilder{% else %}Galleri{% endif %}{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        {% if profile_user %}
+        <h2 class="mb-0">📸 Bilder lastet opp av {{ profile_user.username }}</h2>
+        <a href="{{ url_for('main.gallery') }}" class="btn btn-sm btn-outline-secondary mt-2">
+            ← Tilbake til alle bilder
+        </a>
+        {% else %}
+        <h2 class="mb-0">📸 Galleri</h2>
+        {% endif %}
+    </div>
+    <div class="btn-group">
+        <a href="{{ url_for('main.download_all_zip') }}" class="btn btn-primary">
+            Last ned alle (ZIP)
+        </a>
+        <a href="{{ url_for('main.download_my_zip') }}" class="btn btn-outline-primary">
+            Mine bilder (ZIP)
+        </a>
+        <a href="{{ url_for('main.upload') }}" class="btn btn-primary">
+            Last opp
+        </a>
+    </div>
+</div>
+
+<div class="row g-3">
+    {% for image in images %}
+    <div class="col-6 col-md-4 col-lg-3">
+        <div class="card h-100 shadow-sm">
+            <a href="#" onclick="openSlideshow({{ loop.index0 }}); return false;">
+                <img src="{{ url_for('main.thumbnail', image_id=image.id) }}" class="card-img-top" alt="{{ image.original_filename }}" loading="lazy">
+            </a>
+            <div class="card-body p-2">
+                <p class="card-text small text-truncate mb-1" title="{{ image.original_filename }}">
+                    {{ image.original_filename }}
+                </p>
+                <p class="card-text small mb-2">
+                    av <a href="{{ url_for('main.user_gallery', user_id=image.user.id) }}" class="text-decoration-none">{{ image.user.username }}</a>
+                </p>
+                <a href="{{ url_for('main.download_image', image_id=image.id) }}"
+                   class="btn btn-sm btn-outline-primary w-100">
+                    Last ned
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-info">
+            {% if profile_user %}
+            {{ profile_user.username }} har ikke lastet opp noen bilder enda.
+            {% else %}
+            Ingen bilder enda. <a href="{{ url_for('main.upload') }}">Last opp</a> det forste bildet!
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="modal fade" id="slideshowModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content bg-dark text-white">
+            <div class="modal-header border-secondary">
+                <div>
+                    <h5 class="modal-title" id="slideshow-filename"></h5>
+                    <a id="slideshow-user" class="text-secondary small text-decoration-none"></a>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center p-0 position-relative">
+                <img id="slideshow-image" src="" alt="" class="img-fluid">
+                <button class="btn btn-dark btn-lg position-absolute top-50 start-0 translate-middle-y ms-2 opacity-75"
+                        onclick="prevImage(); return false;" title="Forrige">‹</button>
+                <button class="btn btn-dark btn-lg position-absolute top-50 end-0 translate-middle-y me-2 opacity-75"
+                        onclick="nextImage(); return false;" title="Neste">›</button>
+            </div>
+            <div class="modal-footer border-secondary d-flex justify-content-between">
+                <span class="text-secondary small" id="slideshow-counter"></span>
+                <a id="slideshow-download" class="btn btn-primary btn-sm">Last ned original</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const images = {{ images_data|tojson }};
+let currentIndex = 0;
+let slideshowModal = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    slideshowModal = document.getElementById('slideshowModal');
+    slideshowModal.addEventListener('keydown', function(e) {
+        if (e.key === 'ArrowLeft') { prevImage(); }
+        if (e.key === 'ArrowRight') { nextImage(); }
+    });
+});
+
+document.addEventListener('keydown', function(e) {
+    if (!slideshowModal || !slideshowModal.classList.contains('show')) return;
+    if (e.key === 'ArrowLeft') { prevImage(); e.preventDefault(); }
+    if (e.key === 'ArrowRight') { nextImage(); e.preventDefault(); }
+});
+
+function openSlideshow(index) {
+    if (images.length === 0) return;
+    currentIndex = index;
+    updateSlideshow();
+    const modal = bootstrap.Modal.getOrCreateInstance(slideshowModal);
+    modal.show();
+}
+
+function updateSlideshow() {
+    const img = images[currentIndex];
+    document.getElementById('slideshow-image').src = img.src;
+    document.getElementById('slideshow-image').alt = img.filename;
+    document.getElementById('slideshow-filename').textContent = img.filename;
+    const userLink = document.getElementById('slideshow-user');
+    userLink.href = img.userUrl;
+    userLink.textContent = 'av ' + img.username;
+    document.getElementById('slideshow-download').href = img.downloadUrl;
+    document.getElementById('slideshow-counter').textContent = (currentIndex + 1) + ' / ' + images.length;
+}
+
+function nextImage() {
+    currentIndex = (currentIndex + 1) % images.length;
+    updateSlideshow();
+}
+
+function prevImage() {
+    currentIndex = (currentIndex - 1 + images.length) % images.length;
+    updateSlideshow();
+}
+</script>
+{% endblock %}

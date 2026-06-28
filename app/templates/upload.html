@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Last opp bilder{% endblock %}
+{% block content %}
+<h2 class="mb-4">Last opp bilder</h2>
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.photos.label(class="form-label") }}
+                        {{ form.photos(class="form-control", multiple=true, accept="image/*") }}
+                        <div class="form-text">
+                            Du kan velge flere bilder samtidig. Stottede formater: PNG, JPG, GIF, WebP.
+                        </div>
+                    </div>
+                    {{ form.submit(class="btn btn-primary w-100") }}
+                </form>
+            </div>
+        </div>
+        <div class="mt-3 text-center">
+            <a href="{{ url_for('main.gallery') }}" class="btn btn-outline-secondary">
+                Tilbake til galleri
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
